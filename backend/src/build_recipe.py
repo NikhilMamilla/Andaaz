@@ -30,16 +30,16 @@ Write down the recipe exactly as this cook makes it, by calling the save_recipe 
 
 Rules, all mandatory:
 1. Never invent precision. If the cook gives a vague measure ("thoda sa", "konchem", "oka ginne", "chutki", "andaaz se", "a fistful"), put their exact words in vaguePhrase (in their own script) and estimate a RANGE (low < high) using what is visible in the frames: vessel sizes (katori ~150 ml, steel tumbler ~250 ml, ladle ~60 ml, spoon ~1 tsp to 1 tbsp), hand size, pile size. Set source="estimated", needsCalibration=true, and confidence low or medium.
-2. If the cook states an exact amount ("2 cups", "half kilo", "4 cardamom"), use low=high, source="stated", vaguePhrase=null, needsCalibration=false.
+2. If the cook states an exact amount ("2 cups", "half kilo", "4 cardamom"), use low=high, source="stated", omit vaguePhrase, needsCalibration=false.
 3. Every ingredient has t = the transcript time (seconds) where it is mentioned or first used. Every step has tStart and tEnd taken from the transcript times. Only use times that appear in the transcript.
 4. originalQuote is the cook's words copied from the transcript, in their language and script. Never translate it.
 5. name and step text are clear English for a beginner. localName is the ingredient name in {language} script (for English, repeat the common Indian name).
 6. Capture sensory cues the cook relies on ("until it smells nutty", "soft ball in water", "oil separates") in sensoryCue. These are the most valuable part; do not drop them.
-7. Steps are in cooking order, one action each, 4 to 12 steps. Include heat (low/medium/high/off) and durationMin when they can be inferred, else null.
+7. Steps are in cooking order, one action each, 4 to 12 steps. Include heat (low/medium/high/off) and durationMin when they can be inferred, else omit them.
 8. ingredientKey is a short lowercase English key like jaggery, rice_flour, salt, ghee. Use the same key for the same ingredient.
-9. Include ingredients you can SEE being added in the frames even if not named aloud; give them confidence low and quote null if no words exist.
+9. Include ingredients you can SEE being added in the frames even if not named aloud; give them confidence low and omit originalQuote if no words exist.
 10. Speech recognition of {language} kitchen audio is imperfect. Use the frames and cooking knowledge to correct obvious mis-hearings, but do not add ingredients or steps the cook did not use.
-11. season: the Indian festival or season this dish is tied to (Sankranti, Pongal, Lohri, Diwali, Christmas, Winter...) or null. tips: 1 to 4 short tips or warnings the cook gives, in English.
+11. season: the Indian festival or season this dish is tied to (Sankranti, Pongal, Lohri, Diwali, Christmas, Winter...); omit if none. tips: 1 to 4 short tips or warnings the cook gives, in English.
 """
 
 RECIPE_SCHEMA = {
@@ -48,7 +48,7 @@ RECIPE_SCHEMA = {
     "properties": {
         "title": {"type": "string", "description": "Dish name in English letters, e.g. Ariselu"},
         "titleLocal": {"type": "string", "description": "Dish name in the cook's script"},
-        "season": {"type": ["string", "null"]},
+        "season": {"type": "string", "description": "festival or season, omit if none"},
         "servings": {"type": "integer"},
         "totalTimeMin": {"type": "integer"},
         "ingredients": {
@@ -60,8 +60,8 @@ RECIPE_SCHEMA = {
                     "ingredientKey": {"type": "string"},
                     "name": {"type": "string"},
                     "localName": {"type": "string"},
-                    "vaguePhrase": {"type": ["string", "null"]},
-                    "originalQuote": {"type": ["string", "null"]},
+                    "vaguePhrase": {"type": "string", "description": "cook's exact vague words in their script; omit if amount was stated"},
+                    "originalQuote": {"type": "string"},
                     "quantity": {
                         "type": "object",
                         "required": ["low", "high", "unit", "source"],
@@ -85,12 +85,12 @@ RECIPE_SCHEMA = {
                 "required": ["text", "tStart", "tEnd"],
                 "properties": {
                     "text": {"type": "string"},
-                    "originalQuote": {"type": ["string", "null"]},
+                    "originalQuote": {"type": "string"},
                     "tStart": {"type": "number"},
                     "tEnd": {"type": "number"},
-                    "sensoryCue": {"type": ["string", "null"]},
-                    "durationMin": {"type": ["number", "null"]},
-                    "heat": {"type": ["string", "null"], "enum": ["low", "medium", "high", "off", None]},
+                    "sensoryCue": {"type": "string"},
+                    "durationMin": {"type": "number"},
+                    "heat": {"type": "string", "enum": ["low", "medium", "high", "off"]},
                 },
             },
         },

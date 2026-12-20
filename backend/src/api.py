@@ -199,11 +199,15 @@ def get_recipe(event, data, recipe_id):
     recipe = json.loads(item["body"])
     cook = recipe["cook"]
     apply_calibrations(recipe, calibrations_for(cook["cookId"]), cook["name"])
-    recipe["video"]["url"] = presign_get(recipe["video"].pop("key", None))
+    # Pipeline recipes store S3 keys; seeded recipes may carry ready URLs, which are kept.
+    if "key" in recipe["video"]:
+        recipe["video"]["url"] = presign_get(recipe["video"].pop("key"))
     for ing in recipe["ingredients"]:
-        ing["evidence"]["frameUrl"] = presign_get(ing["evidence"].pop("frameKey", None))
+        if "frameKey" in ing["evidence"]:
+            ing["evidence"]["frameUrl"] = presign_get(ing["evidence"].pop("frameKey"))
     for step in recipe["steps"]:
-        step["frameUrl"] = presign_get(step.pop("frameKey", None))
+        if "frameKey" in step:
+            step["frameUrl"] = presign_get(step.pop("frameKey"))
     return resp(200, recipe)
 
 
