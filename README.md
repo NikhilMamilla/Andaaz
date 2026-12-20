@@ -101,26 +101,26 @@ We used Claude Code (Anthropic's Claude models) as a coding assistant for the fr
 
 ## Using the app
 
-Open the app, enter a family code once (for example `reddy-family`; anyone with the same code sees the same recipe book, no login) and you land on the family book.
+Open the app. The landing page explains Andaaz in one screen; tap **See a real family's recipe book** (or enter your own family code once, no login) to open the family book.
 
-1. **Add a recipe:** tap "Add a recipe from video", choose or record an MP4 or WebM clip (up to 4 minutes and 150 MB), enter who is cooking, the language spoken and an optional dish name. The browser picks a frame every ~5 seconds, shows them as a strip, and uploads the video to S3 with a progress bar. iPhone .mov files are not accepted: set Settings > Camera > Formats > Most Compatible, or export as MP4.
-2. **Behind the scenes:** the app polls the job every 2 seconds and shows each AWS step as it happens (S3, API Gateway and Lambda, Step Functions, Transcribe, Bedrock, DynamoDB) with a progress bar. When it finishes it opens the recipe.
+1. **Add a recipe:** tap "Add a recipe from video", choose an MP4 or WebM clip (up to 4 minutes and 150 MB), enter who is cooking, the language and an optional dish name. The browser picks a frame every ~5 seconds, shows them as a strip, and uploads the video to S3 with a progress bar. iPhone .mov files are not accepted: use Settings > Camera > Formats > Most Compatible, or export as MP4.
+2. **Behind the scenes:** the app polls the job every 2 seconds and shows each AWS step as it happens (S3, API Gateway and Lambda, Step Functions, Transcribe, Bedrock, DynamoDB) with a live elapsed timer on the running step. When it finishes it opens the recipe; if the pipeline fails it says why.
 3. **The recipe:**
-   - Tap any ingredient or step and the video jumps to that moment, with the frame shown.
-   - Each ingredient shows a confidence dot (green high, amber medium, red low) and the cook's original words.
-   - Vague amounts carry an "Andaaz" chip with her phrase ("thoda sa") and a "Measure it" button.
-   - Steps keep her sensory cues, heat and timing; the transcript drawer lets you jump through the video line by line.
-   - The servings stepper rescales quantities (ranges too), "Kitchen mode" switches to large text, and "Print card" gives a clean one-page recipe card.
-4. **Measure it (Andaaz Dictionary):** pour the cook's "thoda sa" into a measuring spoon, pick the amount (or type grams or millilitres) and save. The recipe reloads showing the calibrated value and a "calibrated for Ammamma" badge, and every other recipe by that cook updates too. Tap the cook's name on a recipe to see all of their calibrated phrases.
+   - The video stays pinned at the top. Tap any ingredient or step and it jumps to that moment, with the frame shown.
+   - Confidence squares: filled means clear, outlined means estimated, orange outline means a guess. The cook's original words sit under each item.
+   - Vague amounts carry a tag with her phrase ("thoda sa", "ఒక గిన్నె") and a **Measure it** button.
+   - Steps keep her sensory cues, heat and timing. The transcript is live: it highlights the line being spoken and each line seeks the video.
+   - Servings stepper (ranges scale too), **Kitchen mode** for large text, **Print card** for a one-page recipe, **Share with family** (opens the share sheet on a phone, copies the link elsewhere).
+4. **Measure it (Andaaz Dictionary):** pour the cook's phrase into a measuring spoon, pick the amount (or type grams or millilitres) and save. The old range is struck through, the calibrated value appears, and every other recipe by that cook updates. Tap the cook's name to see all of their calibrated phrases.
 
-Loading, empty and error states are handled on every screen, and the layout is designed mobile-first.
+Loading, empty and error states are handled on every screen, and the layout is mobile-first (checked at 390 px and 1440 px).
 
 Local development:
 
 ```bash
 cd frontend
 npm install
-echo "VITE_API_BASE=<ApiBase from the stack output>" > .env.local   # omit to use built-in sample data
+echo "VITE_API_BASE=<ApiBase from the stack output>" > .env.local   # leave it empty to use built-in sample data
 npm run dev
 ```
 

@@ -1,6 +1,6 @@
 # Frontend status (Mukundh's session)
 
-Done: Vite + React + TS app in /frontend with mock mode (`VITE_USE_MOCK=true`, default when `VITE_API_BASE` is empty).
+Done: new design system, landing page (8 sections), recipe page (sticky player, live transcript, grounding strip, share), calibration toast + 4 s strikethrough, pipeline timings, final screenshots (390 and 1440), architecture.png, demo script, README section.
 Screens: Home/family book + How it works, New recipe (frame extraction, S3 upload progress), Behind the scenes (polls every 2s), Recipe (video seek, servings scaler, kitchen mode, print card, transcript), "Measure it" sheet, Dictionary page.
 In progress: real-API integration (waiting for ApiBase), demo/script.md.
 Blocked: no ApiBase yet; demo footage must be filmed by a human.

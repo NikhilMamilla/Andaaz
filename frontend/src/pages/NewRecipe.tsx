@@ -50,7 +50,7 @@ export default function NewRecipe() {
   }
 
   return (
-    <form className="narrow" onSubmit={submit}>
+    <form className="page narrow" onSubmit={submit}>
       <h1>Add a recipe from video</h1>
       <p className="muted">2 to 3 minutes of an elder cooking, speaking naturally. Max {MAX_SEC / 60} minutes, {MAX_MB} MB.</p>
 
@@ -58,7 +58,7 @@ export default function NewRecipe() {
 
       <div className="drop" onClick={() => !busy && pick.current?.click()} role="button" tabIndex={0} onKeyDown={(e) => e.key === 'Enter' && pick.current?.click()}>
         <input ref={pick} type="file" accept="video/mp4,video/webm" hidden onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
-        {file ? <><strong>🎬 {file.name}</strong><span className="muted">{(file.size / 1048576).toFixed(1)} MB. Tap to change</span></> : <><strong>📹 Record or choose a video</strong><span className="muted">MP4 or WebM, from your gallery or camera roll</span></>}
+        {file ? <><strong>{file.name}</strong><span className="muted">{(file.size / 1048576).toFixed(1)} MB. Tap to change</span></> : <><strong>Record or choose a video</strong><span className="muted">MP4 or WebM, from your gallery or camera roll</span></>}
       </div>
 
       <label>Who is cooking?<input value={cook} onChange={(e) => setCook(e.target.value)} placeholder="Ammamma" required disabled={!!busy} /></label>
@@ -70,7 +70,7 @@ export default function NewRecipe() {
       {thumbs.length > 0 && <div className="strip" aria-label="Frames picked from your video">{thumbs.map((u, i) => <img key={i} src={u} alt={`Frame ${i + 1}`} />)}</div>}
       {busy && <div className="card" role="status"><strong>{busy}…</strong>{busy.startsWith('Uploading') && <div className="bar"><i style={{ width: pct + '%' }} /></div>}</div>}
       {err && <p className="errtxt" role="alert">{err}</p>}
-      <button className="btn big" disabled={!!busy}>{busy ? 'Working…' : 'Start turning it into a recipe'}</button>
+      <button className="btn accent" style={{ marginTop: 20 }} disabled={!!busy}>{busy ? 'Working…' : 'Start turning it into a recipe'}</button>
     </form>
   )
 }

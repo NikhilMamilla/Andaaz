@@ -10,20 +10,21 @@ Rule: never depend on a live run. Every recipe shown was produced before recordi
 - [ ] Chrome clean profile, 1920x1080, zoom 110-125%, notifications off, bookmarks bar hidden. Phone clip of the measuring spoon ready.
 - [ ] AWS console tabs open in the order in `demo/aws-console-tabs.md`, region ap-south-1.
 
-## Script
+## Script (final screens, 2:50)
 
 | Time | Screen | Voice-over (English; captions burned in) |
 |---|---|---|
 | 0:00-0:15 | Real footage: grandmother cooking, pours "thoda sa" salt. Caption shows her words and translation. | "Every Sankranti my grandmother makes this. Ask her how much salt and she says: thoda sa. A little. She has never measured anything." |
-| 0:15-0:25 | Title card: Andaaz, "Grandma doesn't measure. Andaaz does." | "Every family has a recipe nobody wrote down. Andaaz turns a cooking video into a recipe." |
-| 0:25-0:40 | App home on laptop, then tap "Add a recipe from video", pick the clip, type cook name and language. | "Pick the video, tell it who is cooking and the language. The browser picks a frame every five seconds." |
-| 0:40-0:55 | Frame strip fills; upload bar fills. | "The video goes straight to Amazon S3." |
-| 0:55-1:15 | Behind the scenes screen, live (about 20 s): timeline rows appear, service strip lights up Transcribe then Bedrock. | "AWS Step Functions runs the pipeline. Amazon Transcribe listens in Telugu. Amazon Bedrock reads the transcript and the frames together. Every step you see is a real event from AWS." |
-| 1:15-1:25 | Cut to the finished recipe page. Scroll ingredients: confidence dots, "Andaaz: thoda sa" chips. | "A finished recipe. Where she was vague, Andaaz says so: ranges, not made-up numbers, with her own words kept." |
-| 1:25-1:50 | Tap an ingredient: video jumps and frame appears. Tap a step: same. Show sensory cue badge. | "Tap anything and the video jumps to the exact moment she said it. Her cues, like 'until it forms a soft ball', are kept." |
-| 1:50-2:20 | Climax. Tap "Measure it" on thoda sa. Cut to phone clip: pouring her thoda sa into a measuring spoon, it reads 1/4 tsp. Pick 1/4 tsp, Save. The number flips from a range to "1/4 tsp, calibrated for Ammamma". | "So we ask her to pour her thoda sa into a spoon, once. It is a quarter teaspoon." |
-| 2:20-2:30 | Open the second recipe (or Dictionary page): the same phrase is already calibrated. | "That is her Andaaz Dictionary. Every recipe she makes now uses her real measure." |
-| 2:30-2:50 | AWS console tabs, about 4 s each: Step Functions graph, Transcribe job, Bedrock, DynamoDB calibration item, CloudFormation stack. End on the architecture image (`demo/architecture.png`) and the live URL. | "Under the hood: S3, API Gateway and Lambda, Step Functions, Transcribe, Bedrock, DynamoDB, all in one SAM template. Andaaz: Grandma doesn't measure. Andaaz does." |
+| 0:15-0:25 | Landing hero (dark, wordmark "Andaaz."), slow scroll to the three Telugu / Hindi / Tamil quotes and the "0 g" block. | "Every family has a recipe nobody wrote down. Andaaz turns a cooking video into a recipe." |
+| 0:25-0:40 | Tap "Add a recipe from video". Pick the clip, enter the cook, language. The frame strip fills; the upload bar fills. | "The browser picks a frame every five seconds. The video goes straight to Amazon S3." |
+| 0:40-1:00 | "Behind the scenes" (live, about 20 s): service strip lights up, timeline rows appear, orange "elapsed" timer on the live step. If AWS is still blocked, play the screen recording of an earlier successful run instead. | "AWS Step Functions runs the pipeline. Amazon Transcribe listens in Telugu. Amazon Bedrock reads the transcript and the frames together. Every row is a real event from AWS." |
+| 1:00-1:10 | Cut to the finished recipe: summary line "8 ingredients, 7 steps, all linked to the video, 2 to measure". Scroll the ingredients: confidence squares, vague phrase tags. | "Where she was vague, Andaaz says so: ranges, not made-up numbers, with her own words kept." |
+| 1:10-1:35 | Tap an ingredient, then step 4 and 6: the video stays pinned at the top and jumps to the moment; the tapped row gets an orange rule. Open the transcript; tap a line. | "Tap anything and the video jumps to the exact moment she said it. Her cues, like 'soft ball when dropped in water', are kept." |
+| 1:35-2:05 | Climax. Tap "Measure it" on "ఒక గిన్నె" (or thoda sa). Cut to the phone clip: she pours into a measuring spoon, it reads a quarter teaspoon. Pick ¼ tsp, Save. The range is struck through, the new value appears, toast "updated in all their recipes". | "So we ask her to pour her thoda sa into a spoon, once. A quarter teaspoon." |
+| 2:05-2:20 | Tap the cook's name: the Dictionary page lists the phrase, then open her second recipe where the same phrase is already calibrated. | "That is her Andaaz Dictionary. Every recipe she makes now uses her real measure." |
+| 2:20-2:50 | AWS console tabs, about 4 s each, order in `demo/aws-console-tabs.md`: Step Functions graph, Transcribe job, Bedrock, DynamoDB calibration item, CloudFormation. End on `demo/architecture.png` and the live URL. | "S3, API Gateway and Lambda, Step Functions, Transcribe, Bedrock, DynamoDB, all in one SAM template. Andaaz: grandma doesn't measure. Andaaz does." |
+
+Do NOT save a calibration on Ammamma's live recipe before filming; the climax needs the "before" state. If it was already saved, ask Nikhil to clear it.
 
 ## Recording and export
 - Screen record at 1080p (OBS or Win+G), record the voice-over separately in a quiet room, mix afterwards.
