@@ -6,5 +6,6 @@
 
 | 14:20 | Bedrock smoke test written; Nova 2 Lite (global profile) chosen; CloudFront made optional | Deploying core stack | AWS account verification blocks Bedrock, Transcribe, CloudFront | API smoke test, seed, pipeline test once verified |
 | 14:40 | Core stack deployed (S3, HTTP API, Lambda, Step Functions, DynamoDB); sample recipe seeded in reddy-family; 15/15 API route checks pass incl. calibration-at-read-time; CORS, presigned upload, pipeline start and failure path verified | Waiting for AWS account verification | Transcribe + Bedrock + CloudFront still blocked by AWS | Real-video pipeline test, CloudFront, prompt tuning |
+| 15:00 | Plan B deploy script, export/restore of demo runs, real-clip runner (frames via bundled ffmpeg), writeup, submission checklist, console-tab checklist; validation hardened and redeployed | Waiting for AWS verification | Transcribe + Bedrock + CloudFront still blocked; demo clip not received yet | Real clip run + prompt tuning the moment both arrive |
 ApiBase: https://pm93mz7pfe.execute-api.ap-south-1.amazonaws.com (ap-south-1, stack `andaaz`)
 WebUrl: none yet (CloudFront blocked until AWS verifies the account)
