@@ -97,7 +97,7 @@ Tests: `cd backend && python -m pytest -q` (unit tests) and `bash backend/script
 
 ## AI tools used
 
-We used Claude Code (Anthropic's Claude models) as a coding assistant for the backend, infrastructure and documentation during the hackathon. The product uses Amazon Bedrock at runtime. The idea, product decisions, testing with our own family's cooking videos and the demo are ours.
+We used Claude Code (Anthropic's Claude models) as a coding assistant for the frontend, backend, infrastructure, tests, documentation and the slide deck during the hackathon, with every change directed and reviewed by us. The product uses Amazon Bedrock (Amazon Nova 2 Lite) and Amazon Transcribe at runtime. The idea, product decisions, the cooking footage and the demo are ours.
 
 ## Using the app
 
