@@ -10,6 +10,14 @@ Parameters:
   BedrockRegion:
     Type: String
     Default: ap-south-1
+  EnableCdn:
+    Type: String
+    Default: "false"
+    AllowedValues: ["true", "false"]
+    Description: CloudFront needs a verified AWS account; turn on once it is
+
+Conditions:
+  CdnEnabled: !Equals [!Ref EnableCdn, "true"]
 
 Globals:
   Function:
@@ -161,6 +169,7 @@ Resources:
 
   WebOac:
     Type: AWS::CloudFront::OriginAccessControl
+    Condition: CdnEnabled
     Properties:
       OriginAccessControlConfig:
         Name: !Sub ${AWS::StackName}-web-oac
@@ -170,6 +179,7 @@ Resources:
 
   WebDistribution:
     Type: AWS::CloudFront::Distribution
+    Condition: CdnEnabled
     Properties:
       DistributionConfig:
         Enabled: true
@@ -195,6 +205,7 @@ Resources:
 
   WebBucketPolicy:
     Type: AWS::S3::BucketPolicy
+    Condition: CdnEnabled
     Properties:
       Bucket: !Ref WebBucket
       PolicyDocument:
@@ -211,10 +222,12 @@ Outputs:
   ApiBase:
     Value: !Sub https://${HttpApi}.execute-api.${AWS::Region}.amazonaws.com
   WebUrl:
+    Condition: CdnEnabled
     Value: !Sub https://${WebDistribution.DomainName}
   WebBucketName:
     Value: !Ref WebBucket
   DistributionId:
+    Condition: CdnEnabled
     Value: !Ref WebDistribution
   MediaBucketName:
     Value: !Ref MediaBucket

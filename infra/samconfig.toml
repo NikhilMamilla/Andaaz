@@ -9,3 +9,4 @@ capabilities = "CAPABILITY_IAM"
 confirm_changeset = false
 fail_on_empty_changeset = false
 tags = "Project=\"Andaaz\""
+parameter_overrides = "ModelId=global.amazon.nova-2-lite-v1:0 BedrockRegion=ap-south-1 EnableCdn=false"
