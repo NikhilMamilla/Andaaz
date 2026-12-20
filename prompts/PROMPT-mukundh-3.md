@@ -9,7 +9,7 @@ Rules (breaking these can disqualify the team):
 - No Claude attribution anywhere: no `Co-Authored-By: Claude`, no "Generated with Claude Code", no Claude-Session line, in commits, code comments or files. `.claude/settings.json` (already in the repo) turns this off; keep it.
 - Commits are authored only by Mukundh: check `git config user.name` and `git config user.email` show his name and his GitHub email before committing.
 - Never force-push, rebase pushed commits, amend pushed commits or backdate anything.
-- Never commit secrets, AWS keys, `.env` files or personal data. `.env.production` holds only the public API URL; that is fine.
+- Never commit secrets, AWS keys, `.env` files or personal data. `.env*` files are gitignored; keep it that way (Nikhil builds with the API URL set at deploy time).
 - Only edit the paths in section 2.
 - Read, in this order: `contracts/SPEC.md` (unchanged), `docs/DESIGN-SYSTEM.md`, `docs/LANDING-PAGE.md`, `docs/MUKUNDH-TODO.md`, and the section "Proposed: low-risk features" at the end of `IMPROVEMENTS.md`.
 
