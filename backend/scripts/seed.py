@@ -17,7 +17,7 @@ sys.path.insert(0, str(Path(__file__).parents[1] / "src"))
 
 def stack_output(stack, key, region):
     return subprocess.check_output(
-        ["aws", "cloudformation", "describe-stacks", "--stack-name", stack, "--region", region, "--query",
+        [os.environ.get("AWS_CLI", "aws"), "cloudformation", "describe-stacks", "--stack-name", stack, "--region", region, "--query",
          f"Stacks[0].Outputs[?OutputKey=='{key}'].OutputValue", "--output", "text"], text=True).strip()
 
 

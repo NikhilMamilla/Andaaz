@@ -3,14 +3,16 @@
 # With a video, it also uploads it and starts the real pipeline, then polls the job.
 set -uo pipefail
 API="${1:?ApiBase}"; VIDEO="${2:-}"; FRAME="${3:-}"
-PY="${PYTHON:-python}"
+PY="${PYTHON:-python}"; export PYTHONIOENCODING=utf-8  # Windows consoles default to cp1252 and turn Telugu into ?
 pass=0; fail=0
 j() { "$PY" -c "import sys,json; d=json.load(sys.stdin); print(eval(sys.argv[1], {}, {'d': d}))" "$1"; }
 check() { # name expected_status actual_status body
   if [ "$2" = "$3" ]; then pass=$((pass+1)); echo "ok   $1 ($3)"; else fail=$((fail+1)); echo "FAIL $1: expected $2 got $3: $4"; fi
 }
 call() { # method path [json]
-  local out; out=$(curl -s -w '\n%{http_code}' -X "$1" "$API$2" -H 'content-type: application/json' ${3:+-d "$3"})
+  # Body goes through a file: on Windows, non-ASCII text in curl's argv is mangled to '?'.
+  local out tmp; tmp=$(mktemp); printf '%s' "${3:-}" > "$tmp"
+  out=$(curl -s -w '\n%{http_code}' -X "$1" "$API$2" -H 'content-type: application/json' ${3:+--data-binary "@$tmp"}); rm -f "$tmp"
   BODY=$(printf '%s' "$out" | sed '$d'); CODE=$(printf '%s' "$out" | tail -n1)
 }
 
