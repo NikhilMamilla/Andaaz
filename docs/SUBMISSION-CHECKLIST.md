@@ -2,6 +2,14 @@
 
 Owner in brackets. Tick in this file and commit.
 
+## Who does what
+- **Mukundh's Claude Code:** all of `frontend/` (landing page, restyle, UI polish, fixes), `demo/script.md`, `demo/architecture.png`, `demo/screenshots/`, and the README "Using the app" section. Items below marked [Mukundh] are this, unless marked [Mukundh, human].
+- **Mukundh himself (human), only three things:**
+  1. **Now:** film the 2-3 min cooking clip as MP4 (Telugu or Hindi, clear audio, phone close to the cook, ends with the "thoda sa" pour into a measuring spoon) and send it to Nikhil. This is the input for the real pipeline run; it is separate from the demo recording and does not wait for the final look.
+  2. **After Nikhil says "ready to deploy" (target 19:30):** record the demo video following `demo/script.md` and `demo/aws-console-tabs.md`, upload it to YouTube as Unlisted or Public, and send Nikhil the link.
+  3. Review his Claude Code's pushes (read the diff, open the app on a phone).
+- **Nikhil (with his Claude Code):** contracts, backend, infra, docs, README (except "Using the app"), deploys of `frontend/dist`, the real clip run, the submission form.
+
 ## Must work (check signed out, on a phone, at ~21:30)
 - [ ] App URL opens on a phone with no login (CloudFront URL if the account is verified; otherwise the plan B account's URL) [Mukundh]
 - [ ] Upload a fresh short clip -> live "Behind the scenes" panel -> finished recipe, with no errors in the console [Mukundh]
@@ -19,12 +27,16 @@ Owner in brackets. Tick in this file and commit.
 - [ ] Mukundh's "Using the app" README section written [Mukundh]
 - [ ] Remove dead code; `docs/STATUS.md` final entry [Nikhil]
 
-## Demo video (Mukundh leads)
+## Cooking clip
+- [ ] 2-3 min MP4, Telugu or Hindi, clear audio, ends with the "thoda sa" pour into a measuring spoon; sent to Nikhil [Mukundh, human, now]
+- [ ] Run through the real pipeline, prompt tuned, exported to `demo/seed/` and seeded [Nikhil]
+
+## Demo video (Mukundh, human; script by his Claude Code)
 - [ ] Under the event's length limit; 1080p; captions or clear voice-over
 - [ ] Opens with the grandmother clip and the problem in 15 seconds
 - [ ] Shows upload -> live pipeline -> recipe -> tap to seek -> calibration climax ("thoda sa" becomes 1/4 tsp across recipes)
 - [ ] ~20 s on AWS console tabs (see `demo/aws-console-tabs.md`): Step Functions graph, Transcribe job, Bedrock, DynamoDB calibration item
-- [ ] Uploaded (YouTube unlisted or as the event requires) and the link works signed out
+- [ ] Uploaded to YouTube as Unlisted or Public, link sent to Nikhil, and it plays signed out [Mukundh, human]
 - [ ] Never depends on a live run: the recipe shown was produced before recording (exported with `backend/scripts/export_run.py`)
 
 ## Submission form

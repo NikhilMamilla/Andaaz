@@ -239,13 +239,14 @@ text(s, 9.05, 4.75, 3.4, 0.62, "grams written down in Ammamma's recipe", size=18
 text(s, 9.05, 5.5, 3.4, 0.4, "An illustration of the problem, not a measured statistic.", size=11, color=ONDARK)
 notes(s, "Home recipes are spoken, not written, and they are full of vague measures: a pinch, one bowl, a little, until it smells right. "
          "They come in Telugu, Hindi, Tamil and Indian English, often mixed in one sentence. "
-         "Writing them down by hand loses either the precision or the cook's voice; Andaaz keeps both.")
+         "Writing them down by hand loses either the precision or the cook's voice; Andaaz keeps both. "
+         "CHECK BEFORE PRESENTING: the Tamil and Telugu phrases on this slide are illustrative and still need a native-speaker check.")
 
 # ---------------------------------------------------------------- 03 related work
 s = content_slide(3, "02 — Related work", "Prior work leaves out the cook's measures",
                   "references 1–6 (appendix). Each work is summarised by its primary task only.")
 works = [("YouCook2", "AAAI 2018"), ("HowTo100M", "ICCV 2019"), ("EPIC-Kitchens", "ECCV 2018"),
-         ("Inverse Cooking", "CVPR 2019"), ("Whisper", "2022"), ("Vistaar", "Interspeech 2023"),
+         ("Inverse Cooking", "CVPR 2019"), ("Whisper", "ICML 2023"), ("Vistaar", "Interspeech 2023"),
          ("Andaaz", "This work")]
 rows = ["Input", "Language", "Output", "Time-grounded", "Vague quantities"]
 cells = [
@@ -560,18 +561,18 @@ notes(s, "Today Andaaz handles four languages on nine AWS services, deployed fro
 s = new_slide()
 header(s, "Appendix — References")
 title(s, "References")
-footer(s, "papers as published; AWS documentation at docs.aws.amazon.com.", "Appendix")
-refs = [
-    "Zhou, L., Xu, C., Corso, J. J. Towards Automatic Learning of Procedures from Web Instructional Videos (YouCook2). AAAI, 2018.",
-    "Miech, A., Zhukov, D., Alayrac, J.-B., Tapaswi, M., Laptev, I., Sivic, J. HowTo100M: Learning a Text-Video Embedding by Watching Hundred Million Narrated Video Clips. ICCV, 2019.",
-    "Damen, D., et al. Scaling Egocentric Vision: The EPIC-KITCHENS Dataset. ECCV, 2018.",
-    "Salvador, A., Drozdzal, M., Giró-i-Nieto, X., Romero, A. Inverse Cooking: Recipe Generation from Food Images. CVPR, 2019.",
-    "Radford, A., Kim, J. W., Xu, T., Brockman, G., McLeavey, C., Sutskever, I. Robust Speech Recognition via Large-Scale Weak Supervision (Whisper). arXiv:2212.04356, 2022.",
-    "Bhogale, K. S., et al. Vistaar: Diverse Benchmarks and Training Sets for Indian Language ASR. Interspeech, 2023.",
-    "Amazon Web Services. Amazon Transcribe Developer Guide: supported languages and batch transcription.",
-    "Amazon Web Services. Amazon Bedrock User Guide: the Converse API and tool use.",
-    "Amazon Web Services. Amazon Nova User Guide: Amazon Nova 2 Lite.",
-    "Amazon Web Services. AWS Step Functions Developer Guide: Wait, Choice and AWS SDK integrations.",
+footer(s, "all entries web-verified; the full list of 21 sources is in docs/RESEARCH.md, section 7.", "Appendix")
+refs = [  # same numbering as the slide citations; details web-verified in docs/RESEARCH.md section 7
+    "Zhou, Xu, Corso. Towards Automatic Learning of Procedures from Web Instructional Videos (YouCook2). AAAI 2018. arxiv.org/abs/1703.09788",
+    "Miech, Zhukov, Alayrac, Tapaswi, Laptev, Sivic. HowTo100M: Learning a Text-Video Embedding by Watching Hundred Million Narrated Video Clips. ICCV 2019. arxiv.org/abs/1906.03327",
+    "Damen et al. Scaling Egocentric Vision: The EPIC-KITCHENS Dataset. ECCV 2018. arxiv.org/abs/1804.02748",
+    "Salvador, Drozdzal, Giró-i-Nieto, Romero. Inverse Cooking: Recipe Generation from Food Images. CVPR 2019. arxiv.org/abs/1812.06164",
+    "Radford, Kim, Xu, Brockman, McLeavey, Sutskever. Robust Speech Recognition via Large-Scale Weak Supervision (Whisper). ICML 2023, PMLR 202. proceedings.mlr.press/v202/radford23a.html",
+    "Bhogale, Sundaresan, Raman, Javed, Khapra, Kumar. Vistaar: Diverse Benchmarks and Training Sets for Indian Language ASR. Interspeech 2023. arxiv.org/abs/2305.15386",
+    "AWS. Amazon Transcribe Developer Guide: Supported languages. docs.aws.amazon.com / transcribe / supported-languages",
+    "AWS. Amazon Bedrock API Reference: ToolChoice (Converse). docs.aws.amazon.com / bedrock / API_runtime_ToolChoice",
+    "AWS. Amazon Bedrock User Guide: Nova 2 Lite model card. docs.aws.amazon.com / bedrock / model-card-amazon-nova-2-lite",
+    "AWS. AWS Step Functions Developer Guide: AWS SDK service integrations. docs.aws.amazon.com / step-functions / supported-services-awssdk",
 ]
 colx = [L, 6.933]
 vline(s, 6.667, 1.85, 6.55)
