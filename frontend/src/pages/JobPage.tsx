@@ -3,17 +3,19 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import { api } from '../api'
 import type { Job } from '../types'
 
-const FRIENDLY: Record<string, string> = {
-  CreateJob: 'Job created and upload link issued',
-  MarkTranscribing: 'Pipeline started',
-  StartTranscriptionJob: 'Transcribe job started on your video',
-  GetTranscriptionJob: 'Checking if the transcript is ready',
-  BuildRecipe: 'Reading the transcript and video frames to write the recipe',
-  MarkUnderstanding: 'Understanding the recipe',
-  MarkSaving: 'Saving the recipe',
-  SaveRecipe: 'Recipe saved to the family book',
-  Succeed: 'Pipeline finished',
-}
+// Event state names come from the backend and may be renamed, so match on keywords, not exact names.
+const FRIENDLY: [RegExp, string][] = [
+  [/create/i, 'Job created and upload link issued'],
+  [/start.*transcri/i, 'Transcribe job started on your video'],
+  [/(get|poll|check).*transcri|wait/i, 'Checking if the transcript is ready'],
+  [/transcri/i, 'Transcribing the cook\'s speech'],
+  [/build|bedrock|understand|recipe.*(model|write)/i, 'Reading the transcript and video frames to write the recipe'],
+  [/sav(e|ing)|stor|persist/i, 'Recipe saved to the family book'],
+  [/succe|done|complete|finish/i, 'Pipeline finished'],
+  [/fail|error/i, 'Something went wrong in this step'],
+  [/mark|start|begin/i, 'Pipeline step started'],
+]
+const friendly = (state: string) => FRIENDLY.find(([re]) => re.test(state))?.[1] ?? state.replace(/([a-z])([A-Z])/g, '$1 $2')
 const SVC_CLASS = (s: string) => (s.includes('Transcribe') ? 'tr' : s.includes('Bedrock') ? 'br' : s.includes('Dynamo') ? 'db' : s.includes('Step') ? 'sf' : s.includes('S3') ? 's3' : 'ag')
 const STRIP = ['Amazon S3', 'API Gateway', 'Step Functions', 'Amazon Transcribe', 'Amazon Bedrock', 'Amazon DynamoDB']
 
@@ -61,7 +63,7 @@ export default function JobPage() {
         {(job?.events ?? []).map((e, i, a) => (
           <li key={i} className={`ev ${SVC_CLASS(e.service)} ${i === a.length - 1 && job?.status !== 'DONE' && !failed ? 'live' : ''}`}>
             <span className="dot" />
-            <div><strong>{e.service}</strong><span>{FRIENDLY[e.state] ?? e.state}</span><code>{e.state} · {new Date(e.ts).toLocaleTimeString()}</code></div>
+            <div><strong>{e.service}</strong><span>{friendly(e.state)}</span><code>{e.state} · {new Date(e.ts).toLocaleTimeString()}</code></div>
           </li>
         ))}
       </ol>
