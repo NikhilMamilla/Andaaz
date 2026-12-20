@@ -21,3 +21,4 @@ samconfig.local.toml
 .DS_Store
 Thumbs.db
 run-*.json
+docs/deck/references/
