@@ -10,9 +10,9 @@ deploy:
 	sam validate --lint -t template.yaml
 	sam deploy -t template.yaml $(if $(OVERRIDES),--parameter-overrides $(OVERRIDES))
 
-deploy-web:
+deploy-web: # invalidation runs only when CloudFront is enabled
 	aws s3 sync ../frontend/dist s3://$(call out,WebBucketName) --delete
-	aws cloudfront create-invalidation --distribution-id $(call out,DistributionId) --paths "/*"
+	if [ -n "$(call out,DistributionId)" ] && [ "$(call out,DistributionId)" != "None" ]; then aws cloudfront create-invalidation --distribution-id $(call out,DistributionId) --paths "/*"; fi
 
 test:
 	cd ../backend && python -m pytest -q
