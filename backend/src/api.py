@@ -182,7 +182,9 @@ def get_job(event, data, job_id):
     if job.get("recipeId"):
         out["recipeId"] = job["recipeId"]
     if job["status"] == "FAILED":
-        out["error"] = FRIENDLY_ERRORS.get(job.get("errorType"), "Something went wrong while making the recipe. Please try again.")
+        etype = job.get("errorType") or ""
+        key = "TranscriptionFailed" if etype.startswith("Transcribe") else etype
+        out["error"] = FRIENDLY_ERRORS.get(key, "Something went wrong while making the recipe. Please try again.")
     return resp(200, out)
 
 

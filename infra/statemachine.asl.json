@@ -422,7 +422,7 @@
             "S": "META"
           }
         },
-        "UpdateExpression": "SET #s = :s, stageLabel = :l, service = :v, progressPct = :p, events = list_append(if_not_exists(events, :e0), :ev), errorType = :et, errorCause = :ec",
+        "UpdateExpression": "SET #s = :s, stageLabel = :l, service = :v, events = list_append(if_not_exists(events, :e0), :ev), errorType = :et, errorCause = :ec",
         "ExpressionAttributeNames": {
           "#s": "status"
         },
@@ -435,9 +435,6 @@
           },
           ":v": {
             "S": "AWS Step Functions"
-          },
-          ":p": {
-            "N": "100"
           },
           ":e0": {
             "L": []

@@ -258,10 +258,14 @@ def handler(event, context):
         raise RecipeQualityError("no speech and no frames")
     draft = generate(segs, frame_keys, event)
 
-    ingredients = []
+    ingredients, seen = [], {}
     for ing in draft["ingredients"]:
+        key = ing["ingredientKey"]
+        seen[key] = seen.get(key, 0) + 1
+        if seen[key] > 1:
+            key = f"{key}_{seen[key]}"
         ingredients.append({
-            "ingredientKey": ing["ingredientKey"], "name": ing["name"], "localName": ing.get("localName"),
+            "ingredientKey": key, "name": ing["name"], "localName": ing.get("localName"),
             "vaguePhrase": ing.get("vaguePhrase") or None, "originalQuote": ing.get("originalQuote"),
             "quantity": ing["quantity"], "confidence": ing.get("confidence", "medium"),
             "needsCalibration": ing["needsCalibration"],
@@ -277,7 +281,8 @@ def handler(event, context):
     return {
         "jobId": job_id, "title": draft["title"], "titleLocal": draft.get("titleLocal"), "language": event["language"],
         "season": draft.get("season"), "cook": {"cookId": event["cookId"], "name": event["cookName"]},
-        "servings": draft.get("servings"), "totalTimeMin": draft.get("totalTimeMin"),
+        "servings": draft["servings"] if isinstance(draft.get("servings"), int) and draft["servings"] > 0 else 4,
+        "totalTimeMin": draft.get("totalTimeMin"),
         "video": {"key": event["videoKey"], "durationSec": float(event.get("durationSec") or 0)},
         "ingredients": ingredients, "steps": steps, "tips": draft.get("tips") or [],
         "transcript": [{"t": s["t"], "text": s["text"]} for s in segs],
