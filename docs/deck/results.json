@@ -1,0 +1,47 @@
+{
+  "_readme": "Inputs for build_deck.py. null renders as 'Not run yet' (or a labelled placeholder). Fill in only from real runs, then rebuild.",
+  "clip": {
+    "frame_image": null,
+    "job_id": null,
+    "language": null,
+    "duration_sec": null
+  },
+  "stepfunctions_success_graph": null,
+  "metrics": {
+    "ingredient_precision": null,
+    "ingredient_recall": null,
+    "step_coverage": null,
+    "timestamp_within_5s": null,
+    "range_coverage": null,
+    "hallucinations_per_recipe": null,
+    "transcribe_wer": null
+  },
+  "timings_sec": {
+    "upload_to_done": null,
+    "transcribe": null,
+    "bedrock_build": null,
+    "save": null
+  },
+  "cost_usd": {
+    "transcribe": null,
+    "bedrock": null,
+    "per_recipe": null
+  },
+  "measured": {
+    "_source": "Read-only checks on 20 Dec 2026. API: curl from the team laptop, 1 warm-up call then 5 timed calls, median. Execution: stepfunctions get-execution-history.",
+    "api_latency_ms": {
+      "GET /recipes/{recipeId}": 129,
+      "GET /families/{familyCode}/recipes": 113,
+      "GET /cooks/{cookId}/calibrations": 115
+    },
+    "api_latency_at": "2026-12-20 10:43 UTC",
+    "failed_execution": {
+      "job_id": "j_dea7a10e1d",
+      "started_utc": "2026-12-20 09:51:29",
+      "states_sec": {"MarkTranscribing": 0.090, "StartTranscriptionJob": 0.172, "MarkFailed": 0.091},
+      "total_sec": 0.399,
+      "error": "Transcribe.TranscribeException",
+      "cause": "The AWS Access Key Id needs a subscription for the service (Service: Transcribe, Status Code: 403)"
+    }
+  }
+}
