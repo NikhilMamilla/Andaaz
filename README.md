@@ -66,6 +66,14 @@ frontend/   Vite + React + TypeScript app
 demo/       demo script, seed data, screenshots, architecture
 ```
 
+## Technical notes
+
+- **Grounding is enforced in code, not only asked for in the prompt.** Bedrock (Amazon Nova 2 Lite through the Converse API) must answer with a forced tool call whose JSON schema is the recipe. `build_recipe.py` then checks units against a fixed list, rejects `low > high`, writes the quantity text itself, marks any ingredient with a vague phrase as `estimated` and `needsCalibration`, and snaps every cited time to the start of a real Transcribe segment. Output that fails these checks goes back to the model once as a tool error; a second failure fails the job with a readable message.
+- **Evidence travels with every line.** Each ingredient and step carries `tStart`, the nearest real frame and the cook's own words (`originalQuote`), so the page can seek the video to the moment it came from.
+- **Calibration happens at read time.** The Andaaz Dictionary stores `COOK#id / CAL#phrase|ingredient` items in DynamoDB. `GET /recipes/{id}` applies them on the way out, so one calibration updates every recipe by that cook and no stored recipe is rewritten.
+- **The pipeline is visible.** Each Step Functions state appends an event to the job item, which the app shows live as "Behind the scenes".
+- **Known gaps:** a snapped timestamp is guaranteed to exist, not to be the right moment; `originalQuote` is not checked against the transcript; frames every 5 s can miss a quick addition. Research context, the evaluation plan and the full list of limitations are in [docs/RESEARCH.md](docs/RESEARCH.md).
+
 ## Run and deploy
 
 Prerequisites: AWS CLI and AWS SAM CLI, credentials for an AWS account, Amazon Bedrock model access for the chosen model.
