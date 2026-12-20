@@ -3,7 +3,14 @@
 You are working on Andaaz with Mukundh Dubasi (frontend + demo lead). Nikhil's session owns contracts, backend, infra, docs and the deck. This round adds a new visual system and a landing page. Feature freeze is 19:30 IST; submission is 22:30.
 
 ## 0. First, every time
-- `git pull --rebase` before you start and before every push. Push to `main`, small commits, authored as Mukundh only, no Claude attribution lines.
+- `git pull --rebase` before you start and before every push. Push to `main`, small commits with plain-English messages.
+
+Rules (breaking these can disqualify the team):
+- No Claude attribution anywhere: no `Co-Authored-By: Claude`, no "Generated with Claude Code", no Claude-Session line, in commits, code comments or files. `.claude/settings.json` (already in the repo) turns this off; keep it.
+- Commits are authored only by Mukundh: check `git config user.name` and `git config user.email` show his name and his GitHub email before committing.
+- Never force-push, rebase pushed commits, amend pushed commits or backdate anything.
+- Never commit secrets, AWS keys, `.env` files or personal data. `.env.production` holds only the public API URL; that is fine.
+- Only edit the paths in section 2.
 - Read, in this order: `contracts/SPEC.md` (unchanged), `docs/DESIGN-SYSTEM.md`, `docs/LANDING-PAGE.md`, `docs/MUKUNDH-TODO.md`, and the section "Proposed: low-risk features" at the end of `IMPROVEMENTS.md`.
 
 ## 1. You (Claude Code) vs Mukundh (human)
