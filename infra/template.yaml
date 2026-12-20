@@ -1,0 +1,224 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Transform: AWS::Serverless-2016-10-31
+Description: Andaaz - family recipes from cooking videos (S3, API Gateway, Lambda, Step Functions, Transcribe, Bedrock, DynamoDB, CloudFront)
+
+Parameters:
+  ModelId:
+    Type: String
+    Default: apac.amazon.nova-pro-v1:0
+    Description: Bedrock model or inference profile id (multimodal, Converse + tool use)
+  BedrockRegion:
+    Type: String
+    Default: ap-south-1
+
+Globals:
+  Function:
+    Runtime: python3.12
+    Architectures: [arm64]
+    CodeUri: ../backend/src/
+    MemorySize: 512
+    Timeout: 29
+    Tags:
+      Project: Andaaz
+    Environment:
+      Variables:
+        TABLE_NAME: !Ref Table
+        MEDIA_BUCKET: !Ref MediaBucket
+
+Resources:
+  # ---------- storage ----------
+  MediaBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      CorsConfiguration:
+        CorsRules:
+          - AllowedMethods: [GET, PUT, HEAD]
+            AllowedOrigins: ["*"]
+            AllowedHeaders: ["*"]
+            ExposedHeaders: [ETag]
+            MaxAge: 3000
+      LifecycleConfiguration:
+        Rules:
+          - Id: ExpireMedia
+            Status: Enabled
+            ExpirationInDays: 45
+      Tags:
+        - { Key: Project, Value: Andaaz }
+
+  Table:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: !Ref AWS::StackName
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - { AttributeName: pk, AttributeType: S }
+        - { AttributeName: sk, AttributeType: S }
+      KeySchema:
+        - { AttributeName: pk, KeyType: HASH }
+        - { AttributeName: sk, KeyType: RANGE }
+      Tags:
+        - { Key: Project, Value: Andaaz }
+
+  # ---------- API ----------
+  HttpApi:
+    Type: AWS::Serverless::HttpApi
+    Properties:
+      CorsConfiguration:
+        AllowOrigins: ["*"]
+        AllowMethods: [GET, POST, PUT, OPTIONS]
+        AllowHeaders: [content-type]
+        MaxAge: 3600
+      DefaultRouteSettings:
+        ThrottlingBurstLimit: 50
+        ThrottlingRateLimit: 20
+      Tags:
+        Project: Andaaz
+
+  ApiFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: api.handler
+      Environment:
+        Variables:
+          STATE_MACHINE_ARN: !Ref Pipeline
+      Policies:
+        - DynamoDBCrudPolicy: { TableName: !Ref Table }
+        - S3CrudPolicy: { BucketName: !Ref MediaBucket }
+        - StepFunctionsExecutionPolicy: { StateMachineName: !GetAtt Pipeline.Name }
+      Events:
+        CreateJob: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Method: POST, Path: /jobs } }
+        PutFrames: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Method: POST, Path: "/jobs/{jobId}/frames" } }
+        StartJob: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Method: POST, Path: "/jobs/{jobId}/start" } }
+        GetJob: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Method: GET, Path: "/jobs/{jobId}" } }
+        GetRecipe: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Method: GET, Path: "/recipes/{recipeId}" } }
+        ListRecipes: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Method: GET, Path: "/families/{familyCode}/recipes" } }
+        GetCalibrations: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Method: GET, Path: "/cooks/{cookId}/calibrations" } }
+        PutCalibration: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Method: PUT, Path: "/cooks/{cookId}/calibrations" } }
+
+  # ---------- pipeline ----------
+  BuildRecipeFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: build_recipe.handler
+      MemorySize: 1024
+      Timeout: 600
+      Environment:
+        Variables:
+          MODEL_ID: !Ref ModelId
+          BEDROCK_REGION: !Ref BedrockRegion
+      Policies:
+        - S3ReadPolicy: { BucketName: !Ref MediaBucket }
+        - Statement:
+            - Effect: Allow
+              Action: [bedrock:InvokeModel, bedrock:InvokeModelWithResponseStream]
+              Resource: "*"
+
+  SaveRecipeFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: save_recipe.handler
+      Policies:
+        - DynamoDBCrudPolicy: { TableName: !Ref Table }
+
+  Pipeline:
+    Type: AWS::Serverless::StateMachine
+    Properties:
+      Name: !Sub ${AWS::StackName}-pipeline
+      Type: STANDARD
+      DefinitionUri: statemachine.asl.json
+      DefinitionSubstitutions:
+        Table: !Ref Table
+        BuildRecipeArn: !GetAtt BuildRecipeFunction.Arn
+        SaveRecipeArn: !GetAtt SaveRecipeFunction.Arn
+      Policies:
+        - DynamoDBCrudPolicy: { TableName: !Ref Table }
+        - S3CrudPolicy: { BucketName: !Ref MediaBucket }
+        - LambdaInvokePolicy: { FunctionName: !Ref BuildRecipeFunction }
+        - LambdaInvokePolicy: { FunctionName: !Ref SaveRecipeFunction }
+        - Statement:
+            - Effect: Allow
+              Action: [transcribe:StartTranscriptionJob, transcribe:GetTranscriptionJob]
+              Resource: "*"
+      Tags:
+        Project: Andaaz
+
+  # ---------- web hosting ----------
+  WebBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      Tags:
+        - { Key: Project, Value: Andaaz }
+
+  WebOac:
+    Type: AWS::CloudFront::OriginAccessControl
+    Properties:
+      OriginAccessControlConfig:
+        Name: !Sub ${AWS::StackName}-web-oac
+        OriginAccessControlOriginType: s3
+        SigningBehavior: always
+        SigningProtocol: sigv4
+
+  WebDistribution:
+    Type: AWS::CloudFront::Distribution
+    Properties:
+      DistributionConfig:
+        Enabled: true
+        Comment: Andaaz web app
+        DefaultRootObject: index.html
+        HttpVersion: http2and3
+        PriceClass: PriceClass_200
+        Origins:
+          - Id: web
+            DomainName: !GetAtt WebBucket.RegionalDomainName
+            OriginAccessControlId: !GetAtt WebOac.Id
+            S3OriginConfig: { OriginAccessIdentity: "" }
+        DefaultCacheBehavior:
+          TargetOriginId: web
+          ViewerProtocolPolicy: redirect-to-https
+          Compress: true
+          CachePolicyId: 658327ea-f89d-4fab-a63d-7e88639e58f6 # Managed-CachingOptimized
+        CustomErrorResponses:
+          - { ErrorCode: 403, ResponseCode: 200, ResponsePagePath: /index.html }
+          - { ErrorCode: 404, ResponseCode: 200, ResponsePagePath: /index.html }
+      Tags:
+        - { Key: Project, Value: Andaaz }
+
+  WebBucketPolicy:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket: !Ref WebBucket
+      PolicyDocument:
+        Statement:
+          - Effect: Allow
+            Principal: { Service: cloudfront.amazonaws.com }
+            Action: s3:GetObject
+            Resource: !Sub ${WebBucket.Arn}/*
+            Condition:
+              StringEquals:
+                AWS:SourceArn: !Sub arn:aws:cloudfront::${AWS::AccountId}:distribution/${WebDistribution}
+
+Outputs:
+  ApiBase:
+    Value: !Sub https://${HttpApi}.execute-api.${AWS::Region}.amazonaws.com
+  WebUrl:
+    Value: !Sub https://${WebDistribution.DomainName}
+  WebBucketName:
+    Value: !Ref WebBucket
+  DistributionId:
+    Value: !Ref WebDistribution
+  MediaBucketName:
+    Value: !Ref MediaBucket
+  TableName:
+    Value: !Ref Table
+  StateMachineArn:
+    Value: !Ref Pipeline

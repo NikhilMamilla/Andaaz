@@ -1,0 +1,478 @@
+{
+  "Comment": "Andaaz: video -> Amazon Transcribe -> Amazon Bedrock -> DynamoDB",
+  "StartAt": "MarkTranscribing",
+  "States": {
+    "MarkTranscribing": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::dynamodb:updateItem",
+      "Parameters": {
+        "TableName": "${Table}",
+        "Key": {
+          "pk": {
+            "S.$": "States.Format('JOB#{}', $.jobId)"
+          },
+          "sk": {
+            "S": "META"
+          }
+        },
+        "UpdateExpression": "SET #s = :s, stageLabel = :l, service = :v, progressPct = :p, events = list_append(if_not_exists(events, :e0), :ev)",
+        "ExpressionAttributeNames": {
+          "#s": "status"
+        },
+        "ExpressionAttributeValues": {
+          ":s": {
+            "S": "TRANSCRIBING"
+          },
+          ":l": {
+            "S": "Amazon Transcribe is listening to the video"
+          },
+          ":v": {
+            "S": "Amazon Transcribe"
+          },
+          ":p": {
+            "N": "20"
+          },
+          ":e0": {
+            "L": []
+          },
+          ":ev": {
+            "L": [
+              {
+                "M": {
+                  "ts": {
+                    "S.$": "$$.State.EnteredTime"
+                  },
+                  "state": {
+                    "S": "StartTranscriptionJob"
+                  },
+                  "service": {
+                    "S": "Amazon Transcribe"
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      "ResultPath": null,
+      "Next": "StartTranscriptionJob",
+      "Catch": [
+        {
+          "ErrorEquals": [
+            "States.ALL"
+          ],
+          "ResultPath": "$.error",
+          "Next": "MarkFailed"
+        }
+      ]
+    },
+    "StartTranscriptionJob": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::aws-sdk:transcribe:startTranscriptionJob",
+      "Parameters": {
+        "TranscriptionJobName.$": "States.Format('andaaz-{}', $.jobId)",
+        "LanguageCode.$": "$.language",
+        "Media": {
+          "MediaFileUri.$": "$.mediaUri"
+        },
+        "OutputBucketName.$": "$.bucket",
+        "OutputKey.$": "States.Format('transcripts/{}.json', $.jobId)"
+      },
+      "ResultPath": null,
+      "Next": "WaitForTranscript",
+      "Catch": [
+        {
+          "ErrorEquals": [
+            "States.ALL"
+          ],
+          "ResultPath": "$.error",
+          "Next": "MarkFailed"
+        }
+      ]
+    },
+    "WaitForTranscript": {
+      "Type": "Wait",
+      "Seconds": 5,
+      "Next": "GetTranscriptionJob"
+    },
+    "GetTranscriptionJob": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::aws-sdk:transcribe:getTranscriptionJob",
+      "Parameters": {
+        "TranscriptionJobName.$": "States.Format('andaaz-{}', $.jobId)"
+      },
+      "ResultSelector": {
+        "status.$": "$.TranscriptionJob.TranscriptionJobStatus"
+      },
+      "ResultPath": "$.transcription",
+      "Next": "TranscriptReady?",
+      "Catch": [
+        {
+          "ErrorEquals": [
+            "States.ALL"
+          ],
+          "ResultPath": "$.error",
+          "Next": "MarkFailed"
+        }
+      ]
+    },
+    "TranscriptReady?": {
+      "Type": "Choice",
+      "Choices": [
+        {
+          "Variable": "$.transcription.status",
+          "StringEquals": "COMPLETED",
+          "Next": "MarkUnderstanding"
+        },
+        {
+          "Variable": "$.transcription.status",
+          "StringEquals": "FAILED",
+          "Next": "TranscriptionFailed"
+        }
+      ],
+      "Default": "WaitForTranscript"
+    },
+    "TranscriptionFailed": {
+      "Type": "Pass",
+      "Result": {
+        "Error": "TranscriptionFailed",
+        "Cause": "Amazon Transcribe job failed"
+      },
+      "ResultPath": "$.error",
+      "Next": "MarkFailed"
+    },
+    "MarkUnderstanding": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::dynamodb:updateItem",
+      "Parameters": {
+        "TableName": "${Table}",
+        "Key": {
+          "pk": {
+            "S.$": "States.Format('JOB#{}', $.jobId)"
+          },
+          "sk": {
+            "S": "META"
+          }
+        },
+        "UpdateExpression": "SET #s = :s, stageLabel = :l, service = :v, progressPct = :p, events = list_append(if_not_exists(events, :e0), :ev)",
+        "ExpressionAttributeNames": {
+          "#s": "status"
+        },
+        "ExpressionAttributeValues": {
+          ":s": {
+            "S": "UNDERSTANDING"
+          },
+          ":l": {
+            "S": "Amazon Bedrock is reading the transcript and video frames"
+          },
+          ":v": {
+            "S": "Amazon Bedrock"
+          },
+          ":p": {
+            "N": "60"
+          },
+          ":e0": {
+            "L": []
+          },
+          ":ev": {
+            "L": [
+              {
+                "M": {
+                  "ts": {
+                    "S.$": "$$.State.EnteredTime"
+                  },
+                  "state": {
+                    "S": "Converse (Amazon Bedrock)"
+                  },
+                  "service": {
+                    "S": "Amazon Bedrock"
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      "ResultPath": null,
+      "Next": "BuildRecipe",
+      "Catch": [
+        {
+          "ErrorEquals": [
+            "States.ALL"
+          ],
+          "ResultPath": "$.error",
+          "Next": "MarkFailed"
+        }
+      ]
+    },
+    "BuildRecipe": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::lambda:invoke",
+      "Parameters": {
+        "FunctionName": "${BuildRecipeArn}",
+        "Payload.$": "$"
+      },
+      "ResultSelector": {
+        "recipe.$": "$.Payload"
+      },
+      "ResultPath": "$.build",
+      "Retry": [
+        {
+          "ErrorEquals": [
+            "Lambda.ServiceException",
+            "Lambda.AWSLambdaException",
+            "Lambda.SdkClientException",
+            "Lambda.TooManyRequestsException"
+          ],
+          "IntervalSeconds": 2,
+          "MaxAttempts": 3,
+          "BackoffRate": 2
+        }
+      ],
+      "Next": "MarkSaving",
+      "Catch": [
+        {
+          "ErrorEquals": [
+            "States.ALL"
+          ],
+          "ResultPath": "$.error",
+          "Next": "MarkFailed"
+        }
+      ]
+    },
+    "MarkSaving": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::dynamodb:updateItem",
+      "Parameters": {
+        "TableName": "${Table}",
+        "Key": {
+          "pk": {
+            "S.$": "States.Format('JOB#{}', $.jobId)"
+          },
+          "sk": {
+            "S": "META"
+          }
+        },
+        "UpdateExpression": "SET #s = :s, stageLabel = :l, service = :v, progressPct = :p, events = list_append(if_not_exists(events, :e0), :ev)",
+        "ExpressionAttributeNames": {
+          "#s": "status"
+        },
+        "ExpressionAttributeValues": {
+          ":s": {
+            "S": "SAVING"
+          },
+          ":l": {
+            "S": "Saving the recipe to the family book"
+          },
+          ":v": {
+            "S": "Amazon DynamoDB"
+          },
+          ":p": {
+            "N": "90"
+          },
+          ":e0": {
+            "L": []
+          },
+          ":ev": {
+            "L": [
+              {
+                "M": {
+                  "ts": {
+                    "S.$": "$$.State.EnteredTime"
+                  },
+                  "state": {
+                    "S": "SaveRecipe"
+                  },
+                  "service": {
+                    "S": "Amazon DynamoDB"
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      "ResultPath": null,
+      "Next": "SaveRecipe",
+      "Catch": [
+        {
+          "ErrorEquals": [
+            "States.ALL"
+          ],
+          "ResultPath": "$.error",
+          "Next": "MarkFailed"
+        }
+      ]
+    },
+    "SaveRecipe": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::lambda:invoke",
+      "Parameters": {
+        "FunctionName": "${SaveRecipeArn}",
+        "Payload": {
+          "recipe.$": "$.build.recipe",
+          "familyCode.$": "$.familyCode"
+        }
+      },
+      "ResultSelector": {
+        "recipeId.$": "$.Payload.recipeId"
+      },
+      "ResultPath": "$.saved",
+      "Retry": [
+        {
+          "ErrorEquals": [
+            "Lambda.ServiceException",
+            "Lambda.AWSLambdaException",
+            "Lambda.SdkClientException",
+            "Lambda.TooManyRequestsException"
+          ],
+          "IntervalSeconds": 2,
+          "MaxAttempts": 3,
+          "BackoffRate": 2
+        }
+      ],
+      "Next": "MarkDone",
+      "Catch": [
+        {
+          "ErrorEquals": [
+            "States.ALL"
+          ],
+          "ResultPath": "$.error",
+          "Next": "MarkFailed"
+        }
+      ]
+    },
+    "MarkDone": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::dynamodb:updateItem",
+      "Parameters": {
+        "TableName": "${Table}",
+        "Key": {
+          "pk": {
+            "S.$": "States.Format('JOB#{}', $.jobId)"
+          },
+          "sk": {
+            "S": "META"
+          }
+        },
+        "UpdateExpression": "SET #s = :s, stageLabel = :l, service = :v, progressPct = :p, events = list_append(if_not_exists(events, :e0), :ev), recipeId = :r",
+        "ExpressionAttributeNames": {
+          "#s": "status"
+        },
+        "ExpressionAttributeValues": {
+          ":s": {
+            "S": "DONE"
+          },
+          ":l": {
+            "S": "Recipe ready"
+          },
+          ":v": {
+            "S": "Amazon DynamoDB"
+          },
+          ":p": {
+            "N": "100"
+          },
+          ":e0": {
+            "L": []
+          },
+          ":ev": {
+            "L": [
+              {
+                "M": {
+                  "ts": {
+                    "S.$": "$$.State.EnteredTime"
+                  },
+                  "state": {
+                    "S": "Done"
+                  },
+                  "service": {
+                    "S": "Amazon DynamoDB"
+                  }
+                }
+              }
+            ]
+          },
+          ":r": {
+            "S.$": "$.saved.recipeId"
+          }
+        }
+      },
+      "ResultPath": null,
+      "End": true,
+      "Catch": [
+        {
+          "ErrorEquals": [
+            "States.ALL"
+          ],
+          "ResultPath": "$.error",
+          "Next": "MarkFailed"
+        }
+      ]
+    },
+    "MarkFailed": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::dynamodb:updateItem",
+      "Parameters": {
+        "TableName": "${Table}",
+        "Key": {
+          "pk": {
+            "S.$": "States.Format('JOB#{}', $.jobId)"
+          },
+          "sk": {
+            "S": "META"
+          }
+        },
+        "UpdateExpression": "SET #s = :s, stageLabel = :l, service = :v, progressPct = :p, events = list_append(if_not_exists(events, :e0), :ev), errorType = :et, errorCause = :ec",
+        "ExpressionAttributeNames": {
+          "#s": "status"
+        },
+        "ExpressionAttributeValues": {
+          ":s": {
+            "S": "FAILED"
+          },
+          ":l": {
+            "S": "Something went wrong"
+          },
+          ":v": {
+            "S": "AWS Step Functions"
+          },
+          ":p": {
+            "N": "100"
+          },
+          ":e0": {
+            "L": []
+          },
+          ":ev": {
+            "L": [
+              {
+                "M": {
+                  "ts": {
+                    "S.$": "$$.State.EnteredTime"
+                  },
+                  "state": {
+                    "S": "Failed"
+                  },
+                  "service": {
+                    "S": "AWS Step Functions"
+                  }
+                }
+              }
+            ]
+          },
+          ":et": {
+            "S.$": "$.error.Error"
+          },
+          ":ec": {
+            "S.$": "$.error.Cause"
+          }
+        }
+      },
+      "ResultPath": null,
+      "Next": "Failed"
+    },
+    "Failed": {
+      "Type": "Fail",
+      "Error": "AndaazJobFailed"
+    }
+  }
+}
