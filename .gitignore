@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+# Node
+node_modules/
+dist/
+# SAM / AWS
+.aws-sam/
+samconfig.local.toml
+# Secrets and local env
+.env
+.env.*
+*.pem
+# Local media (never commit family videos)
+*.mp4
+*.mov
+*.webm
+# OS
+.DS_Store
+Thumbs.db
