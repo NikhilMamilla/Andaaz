@@ -2,13 +2,13 @@
 
 **Grandma doesn't measure. Andaaz does.**
 
-Every winter, families gather and the elders cook the dishes that were never written down: Sankranti ariselu, Pongal, gajar halwa, sarson ka saag. Ask for the recipe and you get "thoda sa jaggery", "oka chinna kappu rice", "cook until it smells right". *Andaaz* (Hindi/Urdu for "estimate", "by feel") is exactly what gets lost when they are gone.
+Every winter, families gather and the elders cook dishes that were never written down: Sankranti ariselu, Pongal, gajar halwa, sarson ka saag. Ask for the recipe and you get "thoda sa jaggery", "oka chinna kappu rice", "cook until it smells right". *Andaaz* is Hindi/Urdu for "estimate" or "by feel", and that feel is what a family loses when the cook is gone.
 
 Andaaz turns a phone video of an elder cooking into a written recipe:
 
-- Every ingredient and every step is **tied to the moment in the video** it came from. Tap a step and the video jumps there and shows the frame.
-- Vague measures are **never turned into fake precision**. "Oka ginne bellam" becomes "about 200-250 g, estimated from the bowl in the frame", with the cook's own words kept beside it.
-- **The Andaaz Dictionary.** Ask the cook once to pour her "thoda sa" into a measuring spoon, enter it, and every recipe she has ever recorded updates to her real measure. Her vague words are calibrated once and reused forever.
+- Every ingredient and step links to the moment in the video it came from. Tap a step and the video jumps there and shows the frame.
+- Vague measures stay ranges. "Oka ginne bellam" becomes "about 200-250 g, estimated", judged from the bowl in the frame, with the cook's own words kept beside it.
+- The Andaaz Dictionary: ask the cook once to pour her "thoda sa" into a measuring spoon and enter what it measured. Every recipe she has recorded then shows her real measure wherever she said "thoda sa" about that ingredient.
 
 Languages: Telugu, Hindi, Tamil, English (Indian).
 
@@ -36,11 +36,11 @@ flowchart LR
 ```
 
 1. The browser reads the video, pulls one frame every ~5 seconds (in the browser, so nothing heavy is uploaded twice), uploads the video straight to S3 with a presigned URL and sends the frames.
-2. **AWS Step Functions** runs the pipeline. Every state writes a progress event to DynamoDB, which the app shows live on its "Behind the scenes" screen.
-3. **Amazon Transcribe** transcribes the cook (te-IN, hi-IN, ta-IN, en-IN) with word-level timestamps.
-4. **Amazon Bedrock** (Converse API, multimodal model, forced tool use for structured JSON) reads the timestamped transcript and the frames, and writes the recipe: ranges instead of invented numbers, the cook's original quote for each item, sensory cues ("until a drop forms a soft ball in water"), and a timestamp for every ingredient and step.
-5. The backend does not trust the model blindly: it validates units and ranges, snaps every cited time to a real transcript timestamp, marks vague phrases for calibration, picks the nearest video frame for each step, and retries once with the errors if the output is broken.
-6. Recipes are stored in **DynamoDB**. Calibrations are applied **at read time**, so one calibration updates every recipe by that cook.
+2. AWS Step Functions runs the pipeline. Every state writes a progress event to DynamoDB, which the app shows live on its "Behind the scenes" screen.
+3. Amazon Transcribe transcribes the cook (te-IN, hi-IN, ta-IN, en-IN) with word-level timestamps.
+4. Amazon Bedrock (Amazon Nova 2 Lite, Converse API, multimodal model, forced tool use for structured JSON) reads the timestamped transcript and the frames, and writes the recipe: ranges instead of invented numbers, the cook's original quote for each item, sensory cues ("until a drop forms a soft ball in water"), and a timestamp for every ingredient and step.
+5. The backend checks the model's output: it validates units and ranges, snaps every cited time to a real transcript timestamp, marks vague phrases for calibration, picks the nearest video frame for each step, and retries once with the errors if the output is broken.
+6. Recipes are stored in DynamoDB. Calibrations are applied when a recipe is read, so one calibration updates every recipe by that cook.
 
 ### AWS services and why
 
@@ -61,7 +61,7 @@ flowchart LR
 ```
 contracts/  SPEC.md (product + API contract), openapi.yaml, sample-recipe.json
 infra/      template.yaml (AWS SAM), statemachine.asl.json, samconfig.toml, Makefile
-backend/    src/ (Lambda code, boto3 only), tests/, scripts/ (seed, Bedrock smoke test)
+backend/    src/ (Lambda code, boto3 only), tests/, scripts/ (seed, export, API and Bedrock smoke tests)
 frontend/   Vite + React + TypeScript app
 demo/       demo script, seed data, screenshots, architecture
 ```
@@ -81,11 +81,19 @@ No `sam build` step: the Lambdas depend only on boto3, so SAM packages `backend/
 
 Frontend: set `VITE_API_BASE` to the `ApiBase` stack output, build, then `make deploy-web` (syncs `frontend/dist` to the web bucket and invalidates CloudFront).
 
-Tests: `cd backend && python -m pytest -q`
+CloudFront needs a verified AWS account, so it is off by default (`EnableCdn=false`). Turn it on with `make deploy OVERRIDES="EnableCdn=true"`.
+
+Deploy to another account in one command (checks Transcribe and Bedrock access first, then deploys and seeds the family book): `bash infra/deploy-account.sh <aws-profile> [region]`.
+
+Tests: `cd backend && python -m pytest -q` (unit tests) and `bash backend/scripts/api_smoke.sh <ApiBase>` (every API route against a deployed stack).
 
 ## AI tools used
 
-We built Andaaz during the hackathon with help from AI coding assistants: **Claude Code** (Anthropic's Claude models) for writing and reviewing code, infrastructure and documentation. The product itself uses **Amazon Bedrock** at runtime. All design decisions, testing on real family cooking videos and the demo are our own.
+We used Claude Code (Anthropic's Claude models) as a coding assistant for the backend, infrastructure and documentation during the hackathon. The product uses Amazon Bedrock at runtime. The idea, product decisions, testing with our own family's cooking videos and the demo are ours.
+
+## Using the app
+
+_(Mukundh: screens and features)_
 
 ## Team
 
