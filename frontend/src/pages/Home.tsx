@@ -34,6 +34,7 @@ export default function Home() {
             <p className="muted">Pick a family code, like <code>reddy-family</code>. Anyone with the same code sees the same book. No login.</p>
             <label>Family code<input value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="reddy-family" autoComplete="off" required /></label>
             <button className="btn">Open book</button>
+            <p className="or-line muted">or <button type="button" className="link" onClick={() => { setFamily('reddy-family'); setFam(getFamily()) }}>Open the Reddy family book</button>, with Ammamma's ariselu already in it.</p>
           </form>
         ) : (
           <>
