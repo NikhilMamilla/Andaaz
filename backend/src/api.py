@@ -26,6 +26,7 @@ VIDEO_EXT = {"video/mp4": "mp4", "video/webm": "webm", "video/quicktime": "mp4",
 # Shown on the "Behind the scenes" panel when a job fails; keyed by the Step Functions error name.
 FRIENDLY_ERRORS = {
     "RecipeQualityError": "We could not find a clear recipe in this video. Try a clip where the cook names ingredients out loud.",
+    "ServiceNotEnabled": "AWS has not enabled speech or AI for this account yet. This is on our side, not your video; please try again later.",
     "TranscriptionFailed": "Amazon Transcribe could not understand the audio. Check the language and that the cook is audible.",
 }
 
@@ -183,7 +184,13 @@ def get_job(event, data, job_id):
         out["recipeId"] = job["recipeId"]
     if job["status"] == "FAILED":
         etype = job.get("errorType") or ""
-        key = "TranscriptionFailed" if etype.startswith("Transcribe") else etype
+        cause = job.get("errorCause") or ""
+        if "subscription" in cause.lower() or "AccessDenied" in etype or "AccessDenied" in cause:
+            key = "ServiceNotEnabled"  # account-level block, not the cook's audio
+        elif etype.startswith("Transcribe"):
+            key = "TranscriptionFailed"
+        else:
+            key = etype
         out["error"] = FRIENDLY_ERRORS.get(key, "Something went wrong while making the recipe. Please try again.")
     return resp(200, out)
 
