@@ -5,7 +5,7 @@ Description: Andaaz - family recipes from cooking videos (S3, API Gateway, Lambd
 Parameters:
   ModelId:
     Type: String
-    Default: apac.amazon.nova-pro-v1:0
+    Default: global.amazon.nova-2-lite-v1:0
     Description: Bedrock model or inference profile id (multimodal, Converse + tool use)
   BedrockRegion:
     Type: String

@@ -74,7 +74,7 @@ Prerequisites: AWS CLI and AWS SAM CLI, credentials for an AWS account, Amazon B
 cd infra
 sam deploy -t template.yaml                     # or: make deploy
 # choose the Bedrock model (any multimodal model with Converse + tool use):
-sam deploy -t template.yaml --parameter-overrides ModelId=apac.amazon.nova-pro-v1:0 BedrockRegion=ap-south-1
+sam deploy -t template.yaml --parameter-overrides ModelId=global.amazon.nova-2-lite-v1:0 BedrockRegion=ap-south-1
 ```
 
 No `sam build` step: the Lambdas depend only on boto3, so SAM packages `backend/src` directly.

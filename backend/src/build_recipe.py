@@ -8,7 +8,7 @@ from botocore.config import Config
 
 from common import BUCKET, list_frame_keys, nearest, s3
 
-MODEL_ID = os.environ.get("MODEL_ID", "apac.amazon.nova-pro-v1:0")
+MODEL_ID = os.environ.get("MODEL_ID", "global.amazon.nova-2-lite-v1:0")
 bedrock = boto3.client(
     "bedrock-runtime",
     region_name=os.environ.get("BEDROCK_REGION") or os.environ.get("AWS_REGION"),
