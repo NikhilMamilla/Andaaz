@@ -156,7 +156,11 @@ def validate(draft, starts, duration):
         errors.append("fewer than 2 ingredients; list every ingredient the cook uses")
     if len(steps) < 2:
         errors.append("fewer than 2 steps; list every step in order")
+    if not str(draft.get("title") or "").strip():
+        errors.append("title is missing")
     for i, ing in enumerate(ings):
+        if not str(ing.get("name") or "").strip():
+            errors.append(f"ingredient {i} has no name")
         q = ing.get("quantity") or {}
         if q.get("unit") not in UNITS:
             errors.append(f"ingredient {i} ({ing.get('name')}): unit must be one of {UNITS}")
@@ -178,9 +182,15 @@ def validate(draft, starts, duration):
         q["display"] = display(q)
         ing["ingredientKey"] = re.sub(r"[^a-z0-9]+", "_", str(ing.get("ingredientKey", "")).lower()).strip("_") or f"item{i}"
         ing["t"] = snap(ing.get("t"), starts)
-    for s in steps:
+    for i, s in enumerate(steps):
+        if not str(s.get("text") or "").strip():
+            errors.append(f"step {i} has no text")
         s["tStart"] = snap(s.get("tStart"), starts)
-        s["tEnd"] = max(s["tStart"], min(float(s.get("tEnd") or s["tStart"]), duration))
+        try:
+            t_end = float(s.get("tEnd") or s["tStart"])
+        except (TypeError, ValueError):
+            t_end = s["tStart"]
+        s["tEnd"] = max(s["tStart"], min(t_end, duration or t_end))
     return draft, errors
 
 

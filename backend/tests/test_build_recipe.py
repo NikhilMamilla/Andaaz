@@ -35,7 +35,7 @@ def draft(**ing_overrides):
             "quantity": {"low": 1, "high": 1, "unit": "tsp", "source": "stated"}, "confidence": "high",
             "needsCalibration": False, "t": 50}
     steps = [{"text": "a", "tStart": 31, "tEnd": 44}, {"text": "b", "tStart": 46, "tEnd": 999}]
-    return {"ingredients": [ing, salt], "steps": steps}
+    return {"title": "Ariselu", "ingredients": [ing, salt], "steps": steps}
 
 
 def test_validate_fixes_vague_ingredient():

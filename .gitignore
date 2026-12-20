@@ -20,3 +20,4 @@ samconfig.local.toml
 # OS
 .DS_Store
 Thumbs.db
+run-*.json
