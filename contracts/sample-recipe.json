@@ -1,0 +1,130 @@
+{
+  "recipeId": "r_sample01",
+  "jobId": "j_sample01",
+  "title": "Ariselu",
+  "titleLocal": "అరిసెలు",
+  "language": "te-IN",
+  "season": "Sankranti",
+  "cook": { "cookId": "c_sample", "name": "Ammamma" },
+  "servings": 6,
+  "totalTimeMin": 90,
+  "video": { "url": "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4", "durationSec": 142 },
+  "ingredients": [
+    {
+      "ingredientKey": "rice",
+      "name": "Raw rice (soaked overnight, dried, ground to flour)",
+      "localName": "బియ్యం పిండి",
+      "vaguePhrase": null,
+      "originalQuote": "రాత్రంతా నానబెట్టిన బియ్యం, అర కేజీ, ఆరబెట్టి పిండి పట్టించాను",
+      "quantity": { "low": 500, "high": 500, "unit": "g", "source": "stated", "display": "500 g" },
+      "confidence": "high",
+      "needsCalibration": false,
+      "evidence": { "t": 6.0, "frameUrl": "https://placehold.co/640x360/png?text=t%3D6s+rice+flour" }
+    },
+    {
+      "ingredientKey": "jaggery",
+      "name": "Jaggery, grated",
+      "localName": "బెల్లం",
+      "vaguePhrase": "ఒక గిన్నె",
+      "originalQuote": "బెల్లం ఒక గిన్నె తీసుకోవాలి, తురిమి పెట్టుకోవాలి",
+      "quantity": { "low": 200, "high": 250, "unit": "g", "source": "estimated", "display": "about 200-250 g" },
+      "confidence": "medium",
+      "needsCalibration": true,
+      "evidence": { "t": 34.0, "frameUrl": "https://placehold.co/640x360/png?text=t%3D34s+jaggery" }
+    },
+    {
+      "ingredientKey": "water",
+      "name": "Water",
+      "localName": "నీళ్ళు",
+      "vaguePhrase": "కొద్దిగా",
+      "originalQuote": "బెల్లం మునిగేంత కొద్దిగా నీళ్ళు పొయ్యాలి",
+      "quantity": { "low": 60, "high": 100, "unit": "ml", "source": "estimated", "display": "about 60-100 ml (just enough to cover the jaggery)" },
+      "confidence": "low",
+      "needsCalibration": true,
+      "evidence": { "t": 38.5, "frameUrl": "https://placehold.co/640x360/png?text=t%3D38s+water" }
+    },
+    {
+      "ingredientKey": "sesame",
+      "name": "White sesame seeds",
+      "localName": "నువ్వులు",
+      "vaguePhrase": "గుప్పెడు",
+      "originalQuote": "నువ్వులు ఒక గుప్పెడు వేయాలి",
+      "quantity": { "low": 2, "high": 3, "unit": "tbsp", "source": "estimated", "display": "about 2-3 tbsp (one fistful)" },
+      "confidence": "medium",
+      "needsCalibration": true,
+      "evidence": { "t": 71.0, "frameUrl": "https://placehold.co/640x360/png?text=t%3D71s+sesame" }
+    },
+    {
+      "ingredientKey": "cardamom",
+      "name": "Cardamom, powdered",
+      "localName": "యాలకుల పొడి",
+      "vaguePhrase": null,
+      "originalQuote": "నాలుగు యాలకులు దంచి వేయండి",
+      "quantity": { "low": 4, "high": 4, "unit": "piece", "source": "stated", "display": "4 pods" },
+      "confidence": "high",
+      "needsCalibration": false,
+      "evidence": { "t": 66.0, "frameUrl": "https://placehold.co/640x360/png?text=t%3D66s+cardamom" }
+    },
+    {
+      "ingredientKey": "ghee",
+      "name": "Ghee",
+      "localName": "నెయ్యి",
+      "vaguePhrase": null,
+      "originalQuote": "రెండు చెంచాల నెయ్యి కలపాలి",
+      "quantity": { "low": 2, "high": 2, "unit": "tbsp", "source": "stated", "display": "2 tbsp" },
+      "confidence": "high",
+      "needsCalibration": false,
+      "evidence": { "t": 79.0, "frameUrl": "https://placehold.co/640x360/png?text=t%3D79s+ghee" }
+    },
+    {
+      "ingredientKey": "poppy_seeds",
+      "name": "Poppy seeds (for coating)",
+      "localName": "గసగసాలు",
+      "vaguePhrase": null,
+      "originalQuote": "పైన గసగసాలు అద్దుకోవాలి",
+      "quantity": { "low": 1, "high": 2, "unit": "tbsp", "source": "estimated", "display": "about 1-2 tbsp" },
+      "confidence": "low",
+      "needsCalibration": false,
+      "evidence": { "t": 97.0, "frameUrl": "https://placehold.co/640x360/png?text=t%3D97s+poppy+seeds" }
+    },
+    {
+      "ingredientKey": "oil",
+      "name": "Oil for deep frying",
+      "localName": "నూనె",
+      "vaguePhrase": null,
+      "originalQuote": "వేయించడానికి నూనె",
+      "quantity": { "low": 500, "high": 750, "unit": "ml", "source": "estimated", "display": "about 500-750 ml (enough for deep frying)" },
+      "confidence": "medium",
+      "needsCalibration": false,
+      "evidence": { "t": 104.0, "frameUrl": "https://placehold.co/640x360/png?text=t%3D104s+oil" }
+    }
+  ],
+  "steps": [
+    { "n": 1, "text": "Soak the rice overnight, drain, spread on a cloth to dry for 30 minutes until just damp, then grind to a fine flour and sift.", "originalQuote": "రాత్రంతా నానబెట్టిన బియ్యం, అర కేజీ, ఆరబెట్టి పిండి పట్టించాను", "tStart": 4.0, "tEnd": 22.0, "frameUrl": "https://placehold.co/640x360/png?text=step+1", "sensoryCue": "flour should still feel slightly moist, not bone dry", "durationMin": 30, "heat": null },
+    { "n": 2, "text": "Put the grated jaggery in a heavy pan with just enough water to cover it and melt on medium heat.", "originalQuote": "బెల్లం మునిగేంత కొద్దిగా నీళ్ళు పొయ్యాలి", "tStart": 30.5, "tEnd": 45.0, "frameUrl": "https://placehold.co/640x360/png?text=step+2", "sensoryCue": "jaggery fully dissolved, no lumps", "durationMin": 4, "heat": "medium" },
+    { "n": 3, "text": "Boil the syrup until a drop in a bowl of water forms a soft ball you can roll between your fingers.", "originalQuote": "నీళ్ళలో వేస్తే ఉండ కట్టాలి, అప్పుడే పాకం వచ్చినట్టు", "tStart": 45.0, "tEnd": 64.0, "frameUrl": "https://placehold.co/640x360/png?text=step+3", "sensoryCue": "soft ball when dropped in water", "durationMin": 8, "heat": "medium" },
+    { "n": 4, "text": "Turn off the heat, add cardamom powder and sesame seeds, then add the rice flour little by little, stirring constantly so no lumps form.", "originalQuote": "స్టవ్ ఆపేసి, పిండి కొంచెం కొంచెం వేస్తూ కలపాలి", "tStart": 64.0, "tEnd": 78.0, "frameUrl": "https://placehold.co/640x360/png?text=step+4", "sensoryCue": "dough comes together like soft chapati dough", "durationMin": 5, "heat": "off" },
+    { "n": 5, "text": "Mix in the ghee and let the dough rest, covered, until it is warm but comfortable to handle.", "originalQuote": "రెండు చెంచాల నెయ్యి కలపాలి, కాసేపు మూత పెట్టాలి", "tStart": 78.0, "tEnd": 90.0, "frameUrl": "https://placehold.co/640x360/png?text=step+5", "sensoryCue": "warm to touch, not hot", "durationMin": 15, "heat": null },
+    { "n": 6, "text": "Take a lemon-sized ball, flatten it on a greased plastic sheet into a thick disc and press poppy seeds on top.", "originalQuote": "నిమ్మకాయంత ఉండ తీసుకుని, ప్లాస్టిక్ కవర్ మీద వత్తాలి", "tStart": 90.0, "tEnd": 102.0, "frameUrl": "https://placehold.co/640x360/png?text=step+6", "sensoryCue": "about the thickness of your little finger", "durationMin": 10, "heat": null },
+    { "n": 7, "text": "Deep fry on medium heat until both sides are deep brown, then press between two flat ladles to squeeze out the extra oil.", "originalQuote": "రెండు వైపులా ఎర్రగా వేగాక, రెండు గరిటెల మధ్య నొక్కాలి", "tStart": 102.0, "tEnd": 138.0, "frameUrl": "https://placehold.co/640x360/png?text=step+7", "sensoryCue": "deep reddish-brown, bubbles slow down", "durationMin": 20, "heat": "medium" }
+  ],
+  "tips": [
+    "If the syrup goes past the soft-ball stage the ariselu turn hard; add a spoon of warm milk to the dough to rescue it.",
+    "Dough made a day ahead fries better, Ammamma says."
+  ],
+  "transcript": [
+    { "t": 0.0, "text": "ఈరోజు సంక్రాంతికి అరిసెలు చేద్దాం" },
+    { "t": 4.0, "text": "రాత్రంతా నానబెట్టిన బియ్యం, అర కేజీ, ఆరబెట్టి పిండి పట్టించాను" },
+    { "t": 30.5, "text": "బెల్లం ఒక గిన్నె తీసుకోవాలి, తురిమి పెట్టుకోవాలి" },
+    { "t": 38.5, "text": "బెల్లం మునిగేంత కొద్దిగా నీళ్ళు పొయ్యాలి" },
+    { "t": 45.0, "text": "నీళ్ళలో వేస్తే ఉండ కట్టాలి, అప్పుడే పాకం వచ్చినట్టు" },
+    { "t": 64.0, "text": "స్టవ్ ఆపేసి, పిండి కొంచెం కొంచెం వేస్తూ కలపాలి" },
+    { "t": 66.0, "text": "నాలుగు యాలకులు దంచి వేయండి" },
+    { "t": 71.0, "text": "నువ్వులు ఒక గుప్పెడు వేయాలి" },
+    { "t": 78.0, "text": "రెండు చెంచాల నెయ్యి కలపాలి, కాసేపు మూత పెట్టాలి" },
+    { "t": 90.0, "text": "నిమ్మకాయంత ఉండ తీసుకుని, ప్లాస్టిక్ కవర్ మీద వత్తాలి" },
+    { "t": 97.0, "text": "పైన గసగసాలు అద్దుకోవాలి" },
+    { "t": 102.0, "text": "వేయించడానికి నూనె, రెండు వైపులా ఎర్రగా వేగాక, రెండు గరిటెల మధ్య నొక్కాలి" }
+  ],
+  "createdAt": "2026-12-20T08:00:00Z"
+}

@@ -1,0 +1,233 @@
+openapi: 3.0.3
+info:
+  title: Andaaz API
+  version: "1.0"
+  description: See contracts/SPEC.md. CORS is open. Base URL is the SAM output `ApiBase` (frontend env VITE_API_BASE).
+paths:
+  /jobs:
+    post:
+      summary: Create a job and get a presigned PUT URL for the video
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [familyCode, cookName, language, videoDurationSec, contentType]
+              properties:
+                familyCode: { type: string, example: reddy-family }
+                cookName: { type: string, example: Ammamma }
+                cookId: { type: string, description: Reuse an existing cook so calibrations carry over }
+                language: { $ref: "#/components/schemas/Language" }
+                dishHint: { type: string }
+                videoDurationSec: { type: number, maximum: 240 }
+                contentType: { type: string, example: video/mp4 }
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  jobId: { type: string }
+                  cookId: { type: string }
+                  upload:
+                    type: object
+                    properties:
+                      url: { type: string }
+                      method: { type: string, enum: [PUT] }
+                      headers: { type: object, additionalProperties: { type: string } }
+        "400": { $ref: "#/components/responses/Error" }
+  /jobs/{jobId}/frames:
+    post:
+      summary: Store browser-extracted frames (max 30, 640px JPEG)
+      parameters: [{ $ref: "#/components/parameters/jobId" }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                frames:
+                  type: array
+                  maxItems: 30
+                  items:
+                    type: object
+                    properties:
+                      t: { type: number }
+                      jpegBase64: { type: string }
+      responses:
+        "200":
+          description: Stored
+          content:
+            application/json:
+              schema: { type: object, properties: { stored: { type: integer } } }
+        "400": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+  /jobs/{jobId}/start:
+    post:
+      summary: Start the Step Functions pipeline (after the video PUT and frames)
+      parameters: [{ $ref: "#/components/parameters/jobId" }]
+      responses:
+        "202":
+          description: Started
+          content:
+            application/json:
+              schema: { type: object, properties: { status: { type: string, enum: [TRANSCRIBING] } } }
+        "404": { $ref: "#/components/responses/Error" }
+  /jobs/{jobId}:
+    get:
+      summary: Job status; poll every 2s
+      parameters: [{ $ref: "#/components/parameters/jobId" }]
+      responses:
+        "200":
+          description: Job
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Job" }
+        "404": { $ref: "#/components/responses/Error" }
+  /recipes/{recipeId}:
+    get:
+      summary: Recipe with calibrations applied at read time
+      parameters:
+        - { name: recipeId, in: path, required: true, schema: { type: string } }
+      responses:
+        "200":
+          description: Recipe (shape in contracts/sample-recipe.json)
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Recipe" }
+        "404": { $ref: "#/components/responses/Error" }
+  /families/{familyCode}/recipes:
+    get:
+      summary: Family recipe book, newest first
+      parameters:
+        - { name: familyCode, in: path, required: true, schema: { type: string } }
+      responses:
+        "200":
+          description: List
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  recipes:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        recipeId: { type: string }
+                        title: { type: string }
+                        titleLocal: { type: string }
+                        cookName: { type: string }
+                        cookId: { type: string }
+                        thumbnailUrl: { type: string, nullable: true }
+                        createdAt: { type: string }
+                        season: { type: string, nullable: true }
+  /cooks/{cookId}/calibrations:
+    get:
+      summary: The cook's Andaaz Dictionary
+      parameters: [{ $ref: "#/components/parameters/cookId" }]
+      responses:
+        "200":
+          description: Calibrations
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Calibrations" }
+        "404": { $ref: "#/components/responses/Error" }
+    put:
+      summary: Add or replace one calibration (phrase + ingredientKey)
+      parameters: [{ $ref: "#/components/parameters/cookId" }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [phrase, ingredientKey, measured]
+              properties:
+                phrase: { type: string }
+                ingredientKey: { type: string }
+                measured: { $ref: "#/components/schemas/Measured" }
+      responses:
+        "200":
+          description: Full updated list
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Calibrations" }
+        "400": { $ref: "#/components/responses/Error" }
+components:
+  parameters:
+    jobId: { name: jobId, in: path, required: true, schema: { type: string } }
+    cookId: { name: cookId, in: path, required: true, schema: { type: string } }
+  responses:
+    Error:
+      description: Error
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error: { type: string }
+              code: { type: string, enum: [BAD_REQUEST, NOT_FOUND, INTERNAL] }
+  schemas:
+    Language: { type: string, enum: [te-IN, hi-IN, ta-IN, en-IN] }
+    Unit: { type: string, enum: [g, ml, tsp, tbsp, cup, pinch, piece, count] }
+    Measured:
+      type: object
+      required: [value, unit]
+      properties:
+        value: { type: number, exclusiveMinimum: true, minimum: 0 }
+        unit: { $ref: "#/components/schemas/Unit" }
+    Calibrations:
+      type: object
+      properties:
+        cook: { type: object, properties: { cookId: { type: string }, name: { type: string } } }
+        calibrations:
+          type: array
+          items:
+            type: object
+            properties:
+              phrase: { type: string }
+              ingredientKey: { type: string }
+              measured: { $ref: "#/components/schemas/Measured" }
+              updatedAt: { type: string }
+    Job:
+      type: object
+      properties:
+        jobId: { type: string }
+        status: { type: string, enum: [QUEUED, TRANSCRIBING, UNDERSTANDING, SAVING, DONE, FAILED] }
+        stageLabel: { type: string }
+        service: { type: string }
+        progressPct: { type: integer }
+        events:
+          type: array
+          items:
+            type: object
+            properties:
+              ts: { type: string }
+              state: { type: string }
+              service: { type: string }
+        recipeId: { type: string, description: Only when DONE }
+        error: { type: string, description: Only when FAILED }
+    Recipe:
+      type: object
+      description: Full example in contracts/sample-recipe.json. vaguePhrase, heat, sensoryCue, durationMin, frameUrl, season may be null.
+      properties:
+        recipeId: { type: string }
+        jobId: { type: string }
+        title: { type: string }
+        titleLocal: { type: string }
+        language: { $ref: "#/components/schemas/Language" }
+        season: { type: string, nullable: true }
+        cook: { type: object, properties: { cookId: { type: string }, name: { type: string } } }
+        servings: { type: integer }
+        totalTimeMin: { type: integer }
+        video: { type: object, properties: { url: { type: string }, durationSec: { type: number } } }
+        ingredients: { type: array, items: { type: object } }
+        steps: { type: array, items: { type: object } }
+        tips: { type: array, items: { type: string } }
+        transcript: { type: array, items: { type: object, properties: { t: { type: number }, text: { type: string } } } }
+        createdAt: { type: string }
